@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fiche de révision — Morphing</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --paper: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --border: #e5e7eb;
+      --quote: #f8fafc;
+      --ok: #065f46;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.65;
+      color: var(--ink);
+      background: linear-gradient(180deg, #eef2ff 0%, var(--bg) 240px);
+    }
+
+    .page {
+      max-width: 980px;
+      margin: 32px auto;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    .hero {
+      padding: 40px 48px 28px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 55%, #60a5fa 100%);
+      color: white;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 2.2rem;
+      line-height: 1.15;
+    }
+
+    .hero p {
+      margin: 10px 0;
+      max-width: 800px;
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    .hero .meta {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.24);
+      font-size: 0.95rem;
+    }
+
+    .content {
+      padding: 24px 48px 48px;
+    }
+
+    .summary {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 8px 0 28px;
+    }
+
+    .summary strong {
+      color: #0f172a;
+    }
+
+    h2 {
+      margin-top: 34px;
+      margin-bottom: 14px;
+      font-size: 1.5rem;
+      color: #0f172a;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #dbeafe;
+    }
+
+    h3 {
+      margin-top: 22px;
+      margin-bottom: 8px;
+      font-size: 1.08rem;
+      color: #1d4ed8;
+    }
+
+    p {
+      margin: 10px 0;
+    }
+
+    ul, ol {
+      margin: 10px 0 14px 24px;
+      padding: 0;
+    }
+
+    li { margin: 6px 0; }
+
+    .formula {
+      margin: 16px 0;
+      padding: 14px 16px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 1.08rem;
+      overflow-x: auto;
+    }
+
+    .inline-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      background: #eef2ff;
+      color: #1e3a8a;
+      padding: 0.1rem 0.4rem;
+      border-radius: 6px;
+      font-size: 0.95em;
+    }
+
+    blockquote {
+      margin: 14px 0;
+      padding: 12px 16px;
+      background: var(--quote);
+      border-left: 4px solid #93c5fd;
+      border-radius: 8px;
+      color: #334155;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .card h4 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: #0f172a;
+    }
+
+    .important {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin: 16px 0;
+    }
+
+    .warning {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin: 16px 0;
+    }
+
+    .success {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: var(--ok);
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin: 16px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 20px;
+      font-size: 0.97rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      background: #eff6ff;
+      color: #1e3a8a;
+    }
+
+    .footer-note {
+      margin-top: 34px;
+      font-size: 0.95rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+    }
+
+    @media print {
+      @page {
+        size: A4;
+        margin: 14mm;
+      }
+
+      body {
+        background: white;
+      }
+
+      .page {
+        margin: 0;
+        max-width: none;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      .hero {
+        padding: 20px 24px 18px;
+      }
+
+      .content {
+        padding: 18px 24px 24px;
+      }
+
+      h2, h3, .card, .formula, blockquote {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <h1>Fiche de révision — Photographie algorithmique / Morphing</h1>
+      <p>Document de révision centré sur la <strong>théorie</strong> : principes du morphing, pipeline, notions clés, formules, pièges classiques et comparaison des variantes importantes.</p>
+      <div class="meta">Version HTML imprimable — prête pour export PDF</div>
+    </section>
+
+    <section class="content">
+      <div class="summary">
+        <p><strong>Objectif :</strong> retenir l’essentiel pour l’examen sans se perdre dans le code.</p>
+        <p><strong>À savoir absolument :</strong> correspondances, triangulation de Delaunay, transformation affine, warping inverse, interpolation, cross-dissolve, artefacts, Beier-Neely, polaire, hybride, vidéo.</p>
+      </div>
+
+      <h2>1. Idée générale du morphing</h2>
+      <p>Le <strong>morphing</strong> consiste à transformer progressivement une image source en une image cible.</p>
+      <p>En pratique, il combine toujours deux dimensions :</p>
+      <ul>
+        <li>une transformation de la <strong>géométrie</strong> ;</li>
+        <li>une transformation de la <strong>photométrie</strong> : couleur, intensité, texture apparente.</li>
+      </ul>
+      <p>On distingue donc :</p>
+      <ol>
+        <li><strong>Warping géométrique</strong> : on déforme les images vers une forme intermédiaire.</li>
+        <li><strong>Cross-dissolve</strong> : on mélange ensuite les intensités des deux images alignées.</li>
+      </ol>
+
+      <h3>Formule conceptuelle</h3>
+      <p>Pour un temps <span class="inline-code">t ∈ [0,1]</span> :</p>
+      <ul>
+        <li><span class="inline-code">t = 0</span> → image 1 ;</li>
+        <li><span class="inline-code">t = 1</span> → image 2 ;</li>
+        <li><span class="inline-code">0 &lt; t &lt; 1</span> → image intermédiaire.</li>
+      </ul>
+      <div class="formula">I<sub>t</sub> = (1 − t) · W<sub>1</sub>(t) + t · W<sub>2</sub>(t)</div>
+      <p>où <strong>W<sub>1</sub>(t)</strong> et <strong>W<sub>2</sub>(t)</strong> sont les deux images déformées vers la même géométrie intermédiaire.</p>
+
+      <h2>2. Pourquoi un simple fondu ne suffit pas</h2>
+      <p>Un fondu simple mélange uniquement les intensités :</p>
+      <div class="formula">I<sub>t</sub>(x,y) = (1 − t) I<sub>1</sub>(x,y) + t I<sub>2</sub>(x,y)</div>
+      <p>Si les éléments ne sont pas déjà alignés spatialement, cela provoque :</p>
+      <ul>
+        <li>du <strong>ghosting</strong> ;</li>
+        <li>des doubles contours ;</li>
+        <li>une transition floue et peu naturelle.</li>
+      </ul>
+      <div class="important"><strong>À retenir :</strong> un vrai morphing ne se limite pas à un mélange de couleurs. Il faut d’abord aligner les formes.</div>
+
+      <h2>3. Rôle des points correspondants</h2>
+      <p>Le morphing repose sur des <strong>correspondances</strong> entre points homologues dans les deux images.</p>
+      <p>Exemples sur un visage : coins des yeux, pointe du nez, contour de la bouche, menton, contour du visage.</p>
+
+      <h3>Principe</h3>
+      <div class="formula">p<sub>i</sub>(t) = (1 − t) p<sub>i</sub><sup>(1)</sup> + t p<sub>i</sub><sup>(2)</sup></div>
+      <p>C’est une interpolation linéaire des coordonnées des points correspondants.</p>
+
+      <h3>Pourquoi ils sont essentiels</h3>
+      <ul>
+        <li>Ils définissent la structure à préserver.</li>
+        <li>Ils imposent comment les traits se déplacent.</li>
+        <li>Ils conditionnent directement la qualité du résultat.</li>
+      </ul>
+
+      <h3>Si les points sont mauvais</h3>
+      <ul>
+        <li>déformations absurdes ;</li>
+        <li>yeux qui glissent ;</li>
+        <li>bouche tordue ;</li>
+        <li>instabilité visuelle.</li>
+      </ul>
+
+      <div class="warning"><strong>Bonne pratique :</strong> les points doivent être dans le même ordre dans les deux images, correspondre à des éléments sémantiquement identiques, être plus denses dans les zones détaillées et couvrir aussi les bords.</div>
+
+      <h2>4. Pourquoi ajouter des points de bord</h2>
+      <p>On ajoute souvent automatiquement :</p>
+      <ul>
+        <li>les quatre coins ;</li>
+        <li>plusieurs points répartis sur les bords.</li>
+      </ul>
+      <p>Sans eux, la triangulation couvre mal le fond et les limites de l’image.</p>
+      <p>Ces points garantissent que la déformation est définie sur <strong>toute l’image</strong>.</p>
+
+      <h2>5. Triangulation de Delaunay</h2>
+      <p>Une fois les correspondances définies, on relie les points par une triangulation. Dans le TP, on utilise une <strong>triangulation de Delaunay</strong> sur les points moyens.</p>
+
+      <h3>Pourquoi trianguler ?</h3>
+      <ul>
+        <li>Un triangle est la plus petite forme utile pour définir une affine locale.</li>
+        <li>On découpe le problème global en petits problèmes locaux.</li>
+        <li>Chaque triangle est traité indépendamment.</li>
+      </ul>
+
+      <h3>Pourquoi Delaunay ?</h3>
+      <ul>
+        <li>évite les triangles trop aplatis ;</li>
+        <li>améliore la stabilité numérique ;</li>
+        <li>fournit un maillage plus équilibré.</li>
+      </ul>
+
+      <h3>Pourquoi sur les points moyens ?</h3>
+      <div class="formula">p̄<sub>i</sub> = (p<sub>i</sub><sup>(1)</sup> + p<sub>i</sub><sup>(2)</sup>) / 2</div>
+      <ul>
+        <li>même connectivité pour tout le morphing ;</li>
+        <li>pas de changement brutal de maillage ;</li>
+        <li>animation plus stable.</li>
+      </ul>
+
+      <h2>6. Transformation affine sur un triangle</h2>
+      <p>Dans chaque triangle, on calcule une transformation affine entre triangle intermédiaire et triangle source.</p>
+
+      <div class="formula">
+        [x' ; y'] = A [x ; y] + b
+        <br />ou en coordonnées homogènes :<br />
+        [x' ; y'] = M [x ; y ; 1]
+      </div>
+
+      <p>Une affine en 2D est entièrement déterminée par <strong>3 points non alignés</strong>. C’est la raison théorique pour laquelle le triangle est si pratique.</p>
+
+      <div class="grid">
+        <div class="card">
+          <h4>Ce qu’une affine préserve</h4>
+          <ul>
+            <li>les droites ;</li>
+            <li>les parallélismes ;</li>
+            <li>les rapports sur une même droite.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Ce qu’elle ne préserve pas forcément</h4>
+          <ul>
+            <li>les angles ;</li>
+            <li>les longueurs ;</li>
+            <li>les aires.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h2>7. Warping inverse plutôt que warping direct</h2>
+      <p>En morphing, on préfère presque toujours le <strong>warping inverse</strong>.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Méthode</th>
+            <th>Principe</th>
+            <th>Problème / avantage</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Warping direct</td>
+            <td>On envoie chaque pixel source vers la destination.</td>
+            <td>Peut créer des trous et des collisions.</td>
+          </tr>
+          <tr>
+            <td>Warping inverse</td>
+            <td>Pour chaque pixel destination, on cherche sa provenance dans la source.</td>
+            <td>Remplissage complet et échantillonnage stable.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="important"><strong>Formulation à apprendre :</strong> on remonte du pixel résultat vers les images sources pour éviter les trous.</div>
+
+      <h2>8. Interpolation des intensités</h2>
+      <p>Les coordonnées obtenues après transformation ne sont pas entières. Il faut donc estimer l’intensité à une position réelle, par exemple <span class="inline-code">(132.4, 84.7)</span>.</p>
+
+      <h3>Types d’interpolation</h3>
+      <ul>
+        <li><strong>Plus proche voisin</strong> : simple, rapide, mais crénelé.</li>
+        <li><strong>Bilinéraire</strong> : fluide, très classique.</li>
+        <li><strong>Bicubique / spline</strong> : plus lisse, meilleure qualité.</li>
+      </ul>
+      <p>Dans le TP, l’interpolation est faite par <strong>spline bivariée</strong>.</p>
+
+      <h2>9. Pipeline complet du morphing triangulaire</h2>
+      <ol>
+        <li>Redimensionner les images à une taille commune.</li>
+        <li>Redimensionner aussi les points.</li>
+        <li>Ajouter les points de bord.</li>
+        <li>Construire la triangulation sur les points moyens.</li>
+        <li>Pour chaque temps <span class="inline-code">t</span> :
+          <ul>
+            <li>calculer les points intermédiaires ;</li>
+            <li>traiter chaque triangle ;</li>
+            <li>faire le warping inverse dans chaque image ;</li>
+            <li>interpoler les intensités ;</li>
+            <li>mélanger les deux images warped.</li>
+          </ul>
+        </li>
+        <li>Répéter pour plusieurs valeurs de <span class="inline-code">t</span> pour produire une animation.</li>
+      </ol>
+
+      <h2>10. Boîte englobante et test d’appartenance</h2>
+      <p>Pour chaque triangle, on ne parcourt pas toute l’image : on se limite à sa <strong>boîte englobante</strong>, puis on teste quels pixels sont réellement à l’intérieur.</p>
+      <ul>
+        <li>moins de calculs ;</li>
+        <li>traitement local ;</li>
+        <li>meilleure efficacité.</li>
+      </ul>
+
+      <h2>11. Mélange photométrique (cross-dissolve)</h2>
+      <div class="formula">I<sub>t</sub> = (1 − d) W<sub>1</sub> + d W<sub>2</sub></div>
+      <p>Le paramètre <span class="inline-code">d</span> contrôle le mélange des couleurs, indépendamment de la géométrie.</p>
+      <p>Souvent, on choisit <span class="inline-code">d = t</span>, mais ce n’est pas obligatoire.</p>
+
+      <h2>12. Différence entre <span class="inline-code">warp_frac</span> et <span class="inline-code">dissolve_frac</span></h2>
+      <div class="grid">
+        <div class="card">
+          <h4><span class="inline-code">warp_frac</span></h4>
+          <p>Contrôle la <strong>forme</strong> intermédiaire.</p>
+          <ul>
+            <li>0 → géométrie proche de l’image 1</li>
+            <li>1 → géométrie proche de l’image 2</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="inline-code">dissolve_frac</span></h4>
+          <p>Contrôle l’<strong>apparence</strong> : couleurs, intensités, texture.</p>
+          <ul>
+            <li>0 → apparence image 1</li>
+            <li>1 → apparence image 2</li>
+          </ul>
+        </div>
+      </div>
+      <p>Une image peut donc avoir presque la forme de la cible tout en gardant encore la texture de la source.</p>
+
+      <h2>13. Artefacts typiques et leurs causes</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Artefact</th>
+            <th>Cause fréquente</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Ghosting</td><td>Mauvais alignement, trop peu de points, dissolve trop précoce.</td></tr>
+          <tr><td>Déformations bizarres</td><td>Correspondances fausses, triangles trop fins, ordre des points incorrect.</td></tr>
+          <tr><td>Fond instable</td><td>Absence de points de bord.</td></tr>
+          <tr><td>Flou excessif</td><td>Interpolation répétée, images trop différentes, mauvais alignement.</td></tr>
+          <tr><td>Triangles dégénérés</td><td>Points alignés, instabilité numérique.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>14. Pourquoi le morphing triangulaire marche bien</h2>
+      <h3>Forces</h3>
+      <ul>
+        <li>simple conceptuellement ;</li>
+        <li>localement contrôlable ;</li>
+        <li>robuste ;</li>
+        <li>très bien adapté aux visages ;</li>
+        <li>facile à justifier mathématiquement.</li>
+      </ul>
+      <h3>Limites</h3>
+      <ul>
+        <li>dépend fortement de la qualité des points ;</li>
+        <li>déformation affine par morceaux ;</li>
+        <li>possible effet de cassure si le maillage est trop grossier ;</li>
+        <li>annotation manuelle souvent nécessaire.</li>
+      </ul>
+
+      <h2>15. Méthode de Beier-Neely</h2>
+      <p>La méthode de <strong>Beier-Neely</strong> utilise des <strong>lignes caractéristiques</strong> au lieu de triangles.</p>
+      <p>Chaque pixel est influencé par l’ensemble des lignes, avec des poids dépendant de la distance.</p>
+
+      <h3>Paramétrisation</h3>
+      <ul>
+        <li><strong>u</strong> : position projetée le long de la ligne ;</li>
+        <li><strong>v</strong> : distance signée perpendiculaire.</li>
+      </ul>
+      <div class="formula">ΔX = (Σ w<sub>i</sub> ΔX<sub>i</sub>) / (Σ w<sub>i</sub>)</div>
+      <div class="formula">w<sub>i</sub> = ( |PQ|<sup>p</sup> / (a + d<sub>i</sub>) )<sup>b</sup></div>
+      <p>où <span class="inline-code">dᵢ</span> est la distance du pixel à la ligne, <span class="inline-code">a</span> évite les singularités, <span class="inline-code">b</span> contrôle la décroissance, et <span class="inline-code">p</span> favorise les lignes longues.</p>
+
+      <div class="grid">
+        <div class="card">
+          <h4>Avantages</h4>
+          <ul>
+            <li>déformation souvent plus douce ;</li>
+            <li>bonne modélisation des contours allongés ;</li>
+            <li>moins de cassures qu’un maillage grossier.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Inconvénients</h4>
+          <ul>
+            <li>plus coûteux en calcul ;</li>
+            <li>chaque pixel dépend de toutes les lignes ;</li>
+            <li>choix des lignes délicat ;</li>
+            <li>ghosting possible si les lignes sont mal placées.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h2>16. Morphing en coordonnées polaires</h2>
+      <p>On change de repère : un point est représenté par <strong>r</strong> (distance au centre) et <strong>θ</strong> (angle).</p>
+      <p>Cette représentation peut être avantageuse pour des structures à symétrie ou organisation radiale, comme certains contours de visage.</p>
+
+      <h3>Avantages</h3>
+      <ul>
+        <li>gère mieux certaines structures circulaires ;</li>
+        <li>peut lisser les variations radiales ;</li>
+        <li>adapte mieux certains contours faciaux.</li>
+      </ul>
+
+      <h3>Inconvénients</h3>
+      <ul>
+        <li>très sensible au choix du centre ;</li>
+        <li>discontinuité angulaire en 0 / 2π ;</li>
+        <li>déforme mal les éléments non radiaux ;</li>
+        <li>peut donner un effet de rotation ou de swirl.</li>
+      </ul>
+
+      <h2>17. Image hybride + morphing</h2>
+      <p>Une image hybride combine :</p>
+      <ul>
+        <li>les <strong>basses fréquences</strong> d’une image ;</li>
+        <li>les <strong>hautes fréquences</strong> d’une autre.</li>
+      </ul>
+      <p>Basses fréquences = structure globale. Hautes fréquences = détails et arêtes.</p>
+      <div class="formula">HP(I) = I − LP(I)</div>
+      <p>Le morphing peut ensuite réaligner géométriquement les deux composantes avant mélange, ce qui améliore la cohérence perceptive.</p>
+
+      <h2>18. Morphing vidéo à vidéo</h2>
+      <p>Le morphing vidéo applique le même principe image par image, mais avec une contrainte supplémentaire : la <strong>cohérence temporelle</strong>.</p>
+      <ul>
+        <li>Il faut rester cohérent spatialement dans chaque frame.</li>
+        <li>Il faut aussi garder une évolution fluide d’une frame à l’autre.</li>
+      </ul>
+      <p>Les points peuvent être détectés sur quelques images clés puis interpolés dans le temps.</p>
+      <div class="important"><strong>Idée clé :</strong> une vidéo peut être correcte frame par frame et pourtant mauvaise si elle scintille ou tremble.</div>
+
+      <h2>19. Détection automatique de points : intérêt et limites</h2>
+      <ul>
+        <li><strong>Intérêt</strong> : automatisation partielle, gain de temps sur les longues séquences.</li>
+        <li><strong>Limites</strong> : les points détectés ne sont pas toujours sémantiquement correspondants.</li>
+      </ul>
+      <p>Les points automatiques sont pratiques, mais les points sémantiques manuels restent en général plus fiables pour un morphing de qualité.</p>
+
+      <h2>20. Taille commune des images</h2>
+      <p>Avant le morphing, on redimensionne fréquemment les deux images à une taille commune.</p>
+      <ul>
+        <li>compatibilité pixel à pixel ;</li>
+        <li>même repère géométrique ;</li>
+        <li>calcul simplifié ;</li>
+        <li>moins d’extrapolations.</li>
+      </ul>
+      <div class="warning"><strong>Attention :</strong> si on change la taille des images, il faut aussi redimensionner les points correspondants de manière cohérente.</div>
+
+      <h2>21. Triangles dégénérés</h2>
+      <p>Un triangle dégénéré a une aire nulle ou presque nulle. Les sommets sont alignés ou presque.</p>
+      <p>Conséquence : la matrice affine devient singulière ou mal conditionnée, ce qui rend la transformation instable ou impossible à inverser.</p>
+
+      <h2>22. Interprétation géométrique à retenir</h2>
+      <blockquote>
+        Le morphing triangulaire approxime une déformation complexe globale par une collection de déformations affines locales sur un maillage.
+      </blockquote>
+      <p>C’est une excellente phrase de synthèse à replacer à l’examen.</p>
+
+      <h2>23. Comparaison rapide des méthodes</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Méthode</th>
+            <th>Principe</th>
+            <th>Point fort</th>
+            <th>Limite</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Fondu simple</td><td>Mélange des intensités</td><td>Très simple</td><td>Pas de correction de forme</td></tr>
+          <tr><td>Triangulaire</td><td>Points + triangles + affines</td><td>Clair, robuste</td><td>Dépend des points</td></tr>
+          <tr><td>Beier-Neely</td><td>Lignes caractéristiques</td><td>Déformation plus douce</td><td>Plus lent</td></tr>
+          <tr><td>Polaire</td><td>Changement de coordonnées</td><td>Bien pour structures radiales</td><td>Distorsions possibles</td></tr>
+          <tr><td>Hybride</td><td>Fréquences + morphing</td><td>Très intéressant perceptivement</td><td>Réglages délicats</td></tr>
+          <tr><td>Vidéo</td><td>Morphing frame à frame</td><td>Extension naturelle</td><td>Stabilité temporelle</td></tr>
+        </tbody>
+      </table>
+
+      <h2>24. Questions de théorie très probables</h2>
+      <div class="card">
+        <h4>Pourquoi trianguler sur les points moyens ?</h4>
+        <p>Pour garder une connectivité stable pendant toute l’animation et éviter un maillage différent à chaque instant.</p>
+      </div>
+      <div class="card">
+        <h4>Pourquoi utiliser le warping inverse ?</h4>
+        <p>Pour éviter les trous et remplir tous les pixels de l’image résultat.</p>
+      </div>
+      <div class="card">
+        <h4>Pourquoi ajouter des points de bord ?</h4>
+        <p>Pour contraindre aussi le fond et éviter les déformations incontrôlées en périphérie.</p>
+      </div>
+      <div class="card">
+        <h4>Quel est le rôle de l’interpolation ?</h4>
+        <p>Estimer une intensité continue à partir d’un échantillonnage discret lorsque les coordonnées ne sont pas entières.</p>
+      </div>
+      <div class="card">
+        <h4>Quelle différence entre warp et dissolve ?</h4>
+        <p>Warp = géométrie ; dissolve = photométrie.</p>
+      </div>
+
+      <h2>25. Pièges classiques</h2>
+      <ul>
+        <li>Confondre morphing et simple fondu.</li>
+        <li>Oublier qu’il existe aussi une interpolation spatiale, pas seulement temporelle.</li>
+        <li>Négliger les bords de l’image.</li>
+        <li>Dire qu’une affine conserve angles et longueurs.</li>
+        <li>Penser que plus de points est toujours meilleur, même s’ils sont mal choisis.</li>
+      </ul>
+
+      <h2>26. Résumé ultra-condensé</h2>
+      <ol>
+        <li>Un morphing = déformation géométrique + mélange photométrique.</li>
+        <li>On définit des correspondances entre points homologues.</li>
+        <li>On interpole ces points pour créer une forme intermédiaire.</li>
+        <li>On triangule souvent les points moyens avec Delaunay.</li>
+        <li>Chaque triangle est traité par transformation affine.</li>
+        <li>On préfère le warping inverse pour éviter les trous.</li>
+        <li>On interpole les intensités à des coordonnées non entières.</li>
+        <li>On mélange ensuite les deux images warped par cross-dissolve.</li>
+        <li>Les points de bord stabilisent toute l’image.</li>
+        <li>Les variantes importantes : Beier-Neely, polaire, hybride, vidéo.</li>
+      </ol>
+
+      <h2>27. Réponse parfaite courte</h2>
+      <blockquote>
+        Le morphing consiste à faire évoluer progressivement une image vers une autre en combinant une interpolation de la forme et une interpolation de l’apparence. Dans l’approche triangulaire, on choisit des points correspondants, on interpole leurs positions pour obtenir une géométrie intermédiaire, puis on triangule généralement les points moyens avec Delaunay. Pour chaque triangle, on calcule une transformation affine qui permet, via un warping inverse, d’aller chercher les pixels dans chaque image source. Comme les coordonnées obtenues sont réelles, on interpole les intensités. Enfin, on mélange les deux images déformées par cross-dissolve. Les points de bord assurent la stabilité sur toute l’image.
+      </blockquote>
+
+      <h2>28. Mini glossaire</h2>
+      <div class="grid">
+        <div class="card"><h4>Morphing</h4><p>Transformation progressive d’une image vers une autre.</p></div>
+        <div class="card"><h4>Warping</h4><p>Déformation géométrique d’une image.</p></div>
+        <div class="card"><h4>Cross-dissolve</h4><p>Interpolation photométrique entre deux images.</p></div>
+        <div class="card"><h4>Correspondance</h4><p>Association entre éléments homologues de deux images.</p></div>
+        <div class="card"><h4>Delaunay</h4><p>Triangulation favorisant des triangles bien formés.</p></div>
+        <div class="card"><h4>Ghosting</h4><p>Double contour dû à un mauvais alignement.</p></div>
+      </div>
+
+      <h2>29. Ce que tu peux apprendre par cœur</h2>
+      <div class="success">
+        <ol>
+          <li><strong>Un bon morphing ne fait pas qu’un mélange de couleurs : il aligne d’abord les formes.</strong></li>
+          <li><strong>Le morphing triangulaire approxime une déformation complexe par des affines locales sur un maillage.</strong></li>
+          <li><strong>La qualité du résultat dépend surtout de la qualité des correspondances et de l’interpolation.</strong></li>
+        </ol>
+      </div>
+      <p><strong>Mots-clés à placer :</strong> correspondances, warping inverse, cross-dissolve.</p>
+
+      <h2>30. Dernière checklist de révision</h2>
+      <ul>
+        <li>expliquer la différence entre fondu et morphing ;</li>
+        <li>définir le rôle des points correspondants ;</li>
+        <li>expliquer pourquoi on triangule ;</li>
+        <li>justifier Delaunay ;</li>
+        <li>expliquer pourquoi 3 points suffisent pour une affine ;</li>
+        <li>justifier le warping inverse ;</li>
+        <li>expliquer l’interpolation spatiale ;</li>
+        <li>distinguer warp et dissolve ;</li>
+        <li>citer les artefacts classiques ;</li>
+        <li>comparer triangulaire / Beier-Neely / polaire ;</li>
+        <li>expliquer l’intérêt des points de bord ;</li>
+        <li>expliquer la contrainte temporelle en vidéo.</li>
+      </ul>
+
+      <p class="footer-note">Cette version HTML est autonome. Tu peux l’ouvrir dans ton navigateur puis utiliser l’impression système pour “Enregistrer en PDF”.</p>
+    </section>
+  </main>
+</body>
+</html>

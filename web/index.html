@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP3 — Métamorphose d'images | Théo Fornier</title>
+    <style>
+        :root { --accent: #2563eb; --bg: #f8fafc; --card: #fff; --text: #1e293b; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; padding: 2rem; max-width: 1100px; margin: auto; }
+        h1 { color: var(--accent); margin-bottom: .3em; font-size: 2rem; }
+        h2 { color: var(--accent); margin-top: 2.5rem; margin-bottom: .8rem; border-bottom: 2px solid var(--accent); padding-bottom: .3em; }
+        h3 { margin-top: 1.5rem; margin-bottom: .5rem; }
+        .card { background: var(--card); border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.07); padding: 1.5rem; margin-bottom: 1.5rem; }
+        .row { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; align-items: flex-start; }
+        .row img, .row video { max-width: 320px; border-radius: 8px; }
+        img { max-width: 100%; height: auto; border-radius: 8px; }
+        video { max-width: 100%; border-radius: 8px; }
+        figcaption { text-align: center; font-size: .85rem; color: #64748b; margin-top: .3em; }
+        code { background: #e2e8f0; padding: 2px 6px; border-radius: 4px; font-size: .9em; }
+        pre { background: #1e293b; color: #e2e8f0; padding: 1rem; border-radius: 8px; overflow-x: auto; margin: .8rem 0; }
+        .tag { display: inline-block; background: var(--accent); color: #fff; padding: 2px 10px; border-radius: 99px; font-size: .8em; margin-right: .4em; }
+        table { border-collapse: collapse; width: 100%; margin: .8rem 0; }
+        th, td { border: 1px solid #cbd5e1; padding: .5rem .8rem; text-align: left; }
+        th { background: var(--accent); color: #fff; }
+    </style>
+</head>
+<body>
+
+<h1>TP3 — Métamorphose d'images</h1>
+<p><strong>Théo Fornier</strong> (#57) — Photographie algorithmique — Hiver 2026</p>
+
+<!-- ============================================================ -->
+<h2>1. Algorithme de métamorphose</h2>
+<div class="card">
+    <h3>Description de l'algorithme</h3>
+    <p>L'algorithme implémenté suit les étapes classiques de la métamorphose par triangulation :</p>
+    <ol>
+        <li><strong>Correspondances :</strong> des paires de points d'intérêt <code>(x, y)</code> sont définis manuellement sur les deux images à l'aide de <code>cursor_demo.py</code>. Des points de bord (coins + arêtes) sont ajoutés automatiquement pour couvrir tout l'arrière-plan.</li>
+        <li><strong>Triangulation de Delaunay :</strong> calculée <em>une seule fois</em> sur la moyenne des deux ensembles de points via <code>scipy.spatial.Delaunay</code>. Cela évite les triangles trop minces et garantit une triangulation stable tout au long de l'animation.</li>
+        <li><strong>Pour chaque frame (warp_frac, dissolve_frac) :</strong>
+            <ul>
+                <li>Les points intermédiaires sont calculés : <code>inter_pts = (1 − warp_frac) × pts1 + warp_frac × pts2</code>.</li>
+                <li>Pour chaque triangle de la triangulation, on calcule manuellement la matrice affine 2×3 (sans <code>skimage.transform</code>) entre le triangle intermédiaire et chaque triangle source.</li>
+                <li>Les pixels intérieurs à chaque triangle sont identifiés via <code>matplotlib.path.Path.contains_points</code>.</li>
+                <li>La transformation <strong>inverse</strong> est appliquée pour échantillonner les couleurs dans les deux images originales via <code>scipy.interpolate.RectBivariateSpline</code>.</li>
+                <li>Le fondu des couleurs est calculé : <code>out = (1 − dissolve_frac) × I1 + dissolve_frac × I2</code>.</li>
+            </ul>
+        </li>
+    </ol>
+    <p>La signature de la fonction principale est :</p>
+    <pre>morphed_img = morph(img1, img2, img1_pts, img2_pts, tri, warp_frac, dissolve_frac)</pre>
+</div>
+
+<!-- ============================================================ -->
+<h2>2. Séquence visage (N-1 → N)</h2>
+<div class="card">
+    <p><span class="tag">45%</span> Métamorphose du visage de <strong>Ernest Niederman (#56)</strong> vers <strong>Théo Fornier (#57)</strong>.</p>
+    <p>100 images, 25 fps, durée : 4 secondes. 43 points de correspondance + 20 points de bord.</p>
+
+    <div class="row">
+        <figure>
+            <img src="images/56_Niederman_Ernest.jpg" alt="Ernest Niederman">
+            <figcaption>Image source (#56)</figcaption>
+        </figure>
+        <figure>
+            <img src="images/57_Fornier_Theo.jpg" alt="Théo Fornier">
+            <figcaption>Image cible (#57)</figcaption>
+        </figure>
+    </div>
+
+    <h3>Vidéo</h3>
+    <video controls loop width="480">
+        <source src="../video/morph.mp4" type="video/mp4">
+        Votre navigateur ne supporte pas la balise vidéo.
+    </video>
+
+    <div class="row" style="margin-top:1rem;">
+        <figure>
+            <img src="images/morph_00001.png" alt="Frame 1">
+            <figcaption>Frame 1 (t=0)</figcaption>
+        </figure>
+        <figure>
+            <img src="images/morph_00050.png" alt="Frame 50">
+            <figcaption>Frame 50 (t≈0.5)</figcaption>
+        </figure>
+        <figure>
+            <img src="images/morph_00100.png" alt="Frame 100">
+            <figcaption>Frame 100 (t=1)</figcaption>
+        </figure>
+    </div>
+
+    <h3>Discussion</h3>
+    <p>Je trouve que le résultat final est vraiment correct pour une métamorphose faite avec des points placés à la main. La transition est assez fluide, on reconnaît bien les deux visages pendant toute l'animation, et ça ressemble plus à une vraie transformation qu'à un simple fondu entre deux images. Je pense que ça marche bien surtout parce que j'ai placé les points sur les zones importantes du visage : le contour, les yeux, les sourcils, le nez, la bouche et la mâchoire. Comme la triangulation reste la même pendant toute la séquence, le mouvement reste stable d'une image à l'autre.</p>
+    <p>Les parties qui rendent le mieux sont clairement le nez, la bouche et la forme générale du visage. Dans ces zones, les correspondances sont assez naturelles, donc les triangles se déforment bien et le résultat reste crédible. Les défauts se voient plus autour des oreilles, des cheveux et un peu sur les joues. Ce sont des zones plus dures à annoter proprement, parce que les contours sont moins nets et changent plus d'une personne à l'autre. Du coup, quand un point est un peu mal placé, on voit vite un petit étirement ou une déformation locale.</p>
+    <p>Le fond tient bien aussi grâce aux points ajoutés sur les bords de l'image. Sans eux, le morph aurait surtout bien marché au centre, mais l'arrière-plan aurait été beaucoup moins stable. Une amélioration importante par rapport à une version plus simple, c'est justement cet ajout de points de bord, ainsi que le passage à 100 frames à 25 images/s, ce qui donne une animation beaucoup plus agréable à regarder. Si je voulais encore améliorer le résultat, j'ajouterais plus de points autour des cheveux et des oreilles, parce que c'est là que les petits défauts se remarquent le plus.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>3. Animations supplémentaires</h2>
+
+<!-- Paire 1 : objets/animaux -->
+<div class="card">
+    <h3>3.1 Animation objets/scènes — photo1 → photo2</h3>
+    <p><span class="tag">40%</span> Métamorphose entre deux scènes/objets.</p>
+    <div class="row">
+        <figure><img src="images/extra_morph_1_f000.png" alt="Start"><figcaption>Début (t=0)</figcaption></figure>
+        <figure><img src="images/extra_morph_1_f020.png" alt="Mid"><figcaption>Milieu (t≈0.5)</figcaption></figure>
+        <figure><img src="images/extra_morph_1_f039.png" alt="End"><figcaption>Fin (t=1)</figcaption></figure>
+    </div>
+    <video controls loop width="480">
+        <source src="../resultats/extra_morph_1.mp4" type="video/mp4">
+    </video>
+    <h4>Discussion</h4>
+    <p>Le résultat obtenu sur cette paire est globalement satisfaisant. La transformation est lisible et la structure générale des deux images reste assez bien conservée tout au long de l'animation. Les parties qui fonctionnent le mieux sont les grands contours et les formes principales, parce que ce sont elles qui ont été le mieux contraintes par les points de correspondance. Quand les repères sont bien placés sur des zones vraiment homologues, le déplacement des triangles devient plus cohérent et le morph paraît beaucoup plus naturel.</p>
+    <p>Les problèmes se voient surtout dans les zones où la forme change davantage d'une image à l'autre, ou dans les régions qui ont peu de détails visuels. Dans ces endroits, même avec des correspondances correctes, l'interpolation affine peut produire des déformations un peu artificielles entre deux structures qui ne se correspondent pas parfaitement. On remarque alors certains étirements locaux ou des transitions moins naturelles dans les zones intermédiaires.</p>
+    <p>Pour améliorer le résultat, j'ai ajusté l'approche en utilisant un placement manuel des points sur les régions importantes plutôt qu'une correspondance entièrement automatique. Cet ajustement améliore clairement la qualité du morph, parce qu'il force les bonnes parties des deux images à se transformer ensemble. Cette séquence montre donc bien que la qualité finale dépend beaucoup de la pertinence des points choisis, surtout quand les deux images ne sont pas parfaitement alignées au départ.</p>
+</div>
+
+<!-- Paire 2 : propres photos -->
+<div class="card">
+    <h3>3.2 Animation propres photos — photo3 → photo4</h3>
+    <p><span class="tag">10%</span> Métamorphose entre photos personnelles.</p>
+    <div class="row">
+        <figure><img src="images/extra_morph_2_f000.png" alt="Start"><figcaption>Début (t=0)</figcaption></figure>
+        <figure><img src="images/extra_morph_2_f020.png" alt="Mid"><figcaption>Milieu (t≈0.5)</figcaption></figure>
+        <figure><img src="images/extra_morph_2_f039.png" alt="End"><figcaption>Fin (t=1)</figcaption></figure>
+    </div>
+    <video controls loop width="480">
+        <source src="../resultats/extra_morph_2.mp4" type="video/mp4">
+    </video>
+    <h4>Discussion</h4>
+    <p>Cette paire donne un résultat plus convaincant, parce que les correspondances permettent de mieux suivre les structures principales de l'image. La transition est plus stable et les formes restent plus faciles à reconnaître pendant l'animation. Les zones où les points sont bien répartis se comportent particulièrement bien, car les triangles gardent une géométrie raisonnable et l'interpolation reste locale au lieu de produire un déplacement trop diffus.</p>
+    <p>Les limites apparaissent surtout dans les régions où il y a moins de repères ou lorsque les deux images diffèrent trop en forme, en perspective ou en proportions. Dans ces parties, le morph peut encore donner une impression de flottement ou de déformation un peu rigide. Cela ne vient pas forcément d'une erreur dans l'algorithme, mais plutôt du fait que la transformation affine par triangles reste une approximation locale d'un changement de forme parfois assez complexe.</p>
+    <p>Pour obtenir ce résultat, l'ajustement le plus important a été de mieux contrôler les points de correspondance sur les zones essentielles. Cet exemple montre bien que, même quand l'algorithme de morphing reste identique, la qualité du résultat dépend énormément de la manière dont les correspondances sont choisies. Quand les points sont cohérents avec la structure réelle des images, la transition devient beaucoup plus crédible et les artefacts sont moins visibles.</p>
+</div>
+
+<!-- Paire 3 : propres photos -->
+<div class="card">
+    <h3>3.3 Animation propres photos — photo5 → photo6</h3>
+    <p><span class="tag">10%</span> Métamorphose entre photos personnelles.</p>
+    <div class="row">
+        <figure><img src="images/extra_morph_3_f000.png" alt="Start"><figcaption>Début (t=0)</figcaption></figure>
+        <figure><img src="images/extra_morph_3_f020.png" alt="Mid"><figcaption>Milieu (t≈0.5)</figcaption></figure>
+        <figure><img src="images/extra_morph_3_f039.png" alt="End"><figcaption>Fin (t=1)</figcaption></figure>
+    </div>
+    <video controls loop width="480">
+        <source src="../resultats/extra_morph_3.mp4" type="video/mp4">
+    </video>
+    <h4>Discussion</h4>
+    <p>Cette animation marche mieux que la précédente, surtout parce que la résolution est plus grande. Comme l'image contient plus d'information, la détection automatique de points fonctionne mieux et les petites erreurs sont moins visibles. Du coup, la transition paraît plus douce et les contours restent plus propres pendant le morph.</p>
+    <p>Les zones avec de la texture ou des formes bien marquées sont celles qui donnent les meilleurs résultats. Ça confirme qu'une détection automatique peut suffire quand les images sont assez riches visuellement. À l'inverse, les zones plus uniformes restent plus fragiles, parce qu'elles sont moins bien contraintes par les correspondances trouvées automatiquement.</p>
+    <p>Comparé à la paire précédente, on voit bien que le même algorithme peut donner un résultat très différent selon les images utilisées. Ici, le contenu visuel aide beaucoup. Si je voulais encore améliorer cette séquence, je garderais les points automatiques comme base, mais j'ajouterais quelques points manuels sur les structures les plus importantes pour mieux verrouiller le résultat.</p>
+</div>
+
+<!-- Paire 4 : propres photos -->
+<div class="card">
+    <h3>3.4 Animation supplémentaire — photo7 → photo8</h3>
+    <div class="row">
+        <figure><img src="images/extra_morph_4_f000.png" alt="Start"><figcaption>Début (t=0)</figcaption></figure>
+        <figure><img src="images/extra_morph_4_f020.png" alt="Mid"><figcaption>Milieu (t≈0.5)</figcaption></figure>
+        <figure><img src="images/extra_morph_4_f039.png" alt="End"><figcaption>Fin (t=1)</figcaption></figure>
+    </div>
+    <video controls loop width="480">
+        <source src="../resultats/extra_morph_4.mp4" type="video/mp4">
+    </video>
+    <h4>Discussion</h4>
+    <p>Cette dernière séquence montre que le pipeline fonctionne même avec des formats d'entrée différents comme WEBP et AVIF. Une fois les images converties et redimensionnées, l'algorithme tourne sans problème particulier. La transformation reste visible et progressive, donc de ce point de vue le résultat est satisfaisant.</p>
+    <p>Par contre, la qualité n'est pas la même partout dans l'image. Certaines zones se transforment assez bien, surtout quand les contours sont nets, alors que d'autres ont des glissements ou des déformations moins naturelles. Ça montre que la détection automatique a trouvé assez de points pour faire tourner le morph, mais pas forcément les points les plus pertinents pour relier des parties vraiment similaires entre les deux images.</p>
+    <p>Je trouve quand même que cette séquence est intéressante à garder dans le rapport, parce qu'elle montre à la fois ce que l'approche automatique peut faire, et là où elle atteint ses limites. Pour améliorer ce cas, je corrigerais surtout à la main les correspondances dans les zones qui bougent le plus mal.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>4. Crédits supplémentaires</h2>
+
+<!-- Bonus 1: Hybrid -->
+<div class="card">
+    <h3>4.1 Image hybride métamorphosée <span class="tag">5%</span></h3>
+    <h4>Approche</h4>
+    <p>L'image 1 est filtrée avec un filtre passe-bas (gaussien, σ=10) et l'image 2 avec un filtre passe-haut (original − passe-bas + 128). Ensuite, la métamorphose est appliquée entre ces deux images filtrées à t=0.5. On produit aussi l'hybride classique (simple moyenne) pour comparaison.</p>
+
+    <h4>Résultats</h4>
+    <div class="row">
+        <figure>
+            <img src="images/hybrid_classic.png" alt="Hybride classique">
+            <figcaption>Hybride classique (sans morph)</figcaption>
+        </figure>
+        <figure>
+            <img src="images/hybrid_morph.png" alt="Hybride morphée">
+            <figcaption>Hybride métamorphosée (t=0.5)</figcaption>
+        </figure>
+    </div>
+    <video controls loop width="480">
+        <source src="../resultats/hybrid_morph.mp4" type="video/mp4">
+    </video>
+
+    <h4>Discussion</h4>
+    <p>La différence entre l'hybride classique et l'hybride métamorphosée se voit assez vite. Dans la version classique, on mélange bien les fréquences, mais les deux visages ne sont pas vraiment alignés. Résultat : les yeux, le nez ou la bouche semblent un peu doublés, comme si les deux images étaient simplement superposées.</p>
+    <p>Dans la version avec morph, le résultat est beaucoup plus propre, parce qu'on aligne d'abord la forme du visage avant de mélanger les fréquences. Les traits tombent mieux les uns sur les autres, donc l'image paraît plus cohérente et plus nette. La différence est surtout visible autour des yeux et de la bouche, où l'alignement joue énormément.</p>
+    <p>Je trouve que c'est un des bonus les plus convaincants, parce qu'on voit vraiment l'apport du morph par rapport à une méthode plus simple. Ça montre bien que pour une image hybride réussie, le filtrage ne suffit pas : il faut aussi que les structures soient bien placées spatialement. Pour aller plus loin, je pourrais essayer d'autres valeurs de filtre ou retarder un peu plus le fondu par rapport au warp.</p>
+</div>
+
+<!-- Bonus 2: Polar -->
+<div class="card">
+    <h3>4.2 Métamorphose en coordonnées polaires <span class="tag">5%</span></h3>
+    <h4>Approche</h4>
+    <p>Les deux images sont converties en coordonnées polaires (r, θ) centrées sur le centroïde moyen des points d'intérêt. Les points sont aussi convertis en espace polaire. La triangulation et la métamorphose sont réalisées dans cet espace, puis le résultat est reconverti en coordonnées cartésiennes.</p>
+
+    <h4>Résultats</h4>
+    <div class="row">
+        <figure>
+            <img src="images/polar_morph_mid.png" alt="Polaire mid">
+            <figcaption>Morph polaire (t=0.5)</figcaption>
+        </figure>
+        <figure>
+            <img src="images/cartesian_morph_mid.png" alt="Cartésien mid">
+            <figcaption>Morph cartésien (t=0.5)</figcaption>
+        </figure>
+    </div>
+    <video controls loop width="480">
+        <source src="../resultats/polar_morph.mp4" type="video/mp4">
+    </video>
+
+    <h4>Discussion</h4>
+    <p>Le morph en coordonnées polaires donne un résultat clairement différent du morph classique, donc le bonus est intéressant à comparer. Certaines parties du visage, surtout celles qui ont une forme assez arrondie autour du centre, se transforment de manière plutôt douce. On voit que ce changement de coordonnées influence vraiment la manière dont la déformation se répartit dans l'image.</p>
+    <p>Par contre, tout ce qui n'est pas naturellement “radial” marche moins bien. Les zones comme le cou, les épaules ou certains contours de cheveux prennent parfois une forme un peu tordue, avec un effet de tourbillon assez visible. Ce n'est pas vraiment une erreur d'implémentation : c'est surtout lié au fait que l'espace polaire n'est pas le plus adapté à ce type d'image.</p>
+    <p>Au final, je trouve que le morph cartésien reste plus naturel pour des visages classiques. Le morph polaire reste quand même intéressant, parce qu'il montre que le choix du système de coordonnées change vraiment le rendu final. Je pense que cette approche serait plus pertinente sur des objets avec une structure plus circulaire.</p>
+</div>
+
+<!-- Bonus 3: Beier-Neely -->
+<div class="card">
+    <h3>4.3 Beier-Neely (sans triangles) <span class="tag">10%</span></h3>
+    <h4>Approche</h4>
+    <p>Implémentation de l'algorithme de Beier &amp; Neely (SIGGRAPH 1992) basé sur des segments de lignes caractéristiques. Pour chaque pixel de l'image de destination, le déplacement est calculé comme une somme pondérée des influences de tous les segments de lignes, avec des poids qui dépendent de la distance au segment (paramètres a=0.5, b=1.5, p=0.2). Les points consécutifs sont convertis en 42 segments de lignes.</p>
+
+    <h4>Résultats</h4>
+    <div class="row">
+        <figure><img src="images/beier_neely_mid.png" alt="Beier-Neely mid"><figcaption>Beier-Neely (t=0.5)</figcaption></figure>
+        <figure><img src="images/cartesian_morph_mid.png" alt="Triangle mid"><figcaption>Triangulation (t=0.5)</figcaption></figure>
+    </div>
+    <video controls loop width="480">
+        <source src="../resultats/beier_neely.mp4" type="video/mp4">
+    </video>
+
+    <h4>Discussion — Comparaison avec la méthode par triangulation</h4>
+    <table>
+        <tr><th>Critère</th><th>Triangulation (Delaunay)</th><th>Beier-Neely (lignes)</th></tr>
+        <tr><td>Type de correspondance</td><td>Points</td><td>Segments de lignes</td></tr>
+        <tr><td>Influence locale</td><td>Chaque pixel appartient à 1 seul triangle</td><td>Chaque pixel est influencé par tous les segments</td></tr>
+        <tr><td>Douceur de la déformation</td><td>Continue par morceaux (affine par triangle)</td><td>Globalement lisse (somme pondérée)</td></tr>
+        <tr><td>Artefacts</td><td>Arêtes de triangles parfois visibles</td><td>Ghosting possible si segments mal placés</td></tr>
+        <tr><td>Performance</td><td>Rapide (local)</td><td>Plus lent (influence globale)</td></tr>
+    </table>
+    <p>La méthode de Beier-Neely est intéressante parce qu'elle change complètement la logique du morph : au lieu de travailler avec des triangles locaux, elle fait dépendre chaque pixel d'un ensemble de lignes. En théorie, ça donne une déformation plus globale et plus lisse, et sur certaines zones on le ressent effectivement.</p>
+    <p>Par contre, dans la pratique, la qualité dépend énormément des lignes qu'on utilise. Ici, elles ont été construites à partir de points consécutifs, ce qui est pratique pour tester la méthode, mais pas forcément idéal pour représenter de vraies lignes caractéristiques du visage. C'est sûrement pour ça qu'on voit plus de ghosting et des déformations parfois un peu ambiguës. Avec la triangulation, l'influence est plus locale, donc le résultat est souvent plus stable avec les mêmes points de départ.</p>
+    <p>Au final, je trouve que la méthode par triangulation reste plus efficace dans ce contexte. Beier-Neely reste intéressante à comparer, parce qu'elle montre une autre manière de faire et qu'elle peut devenir très puissante si les lignes sont bien choisies. Mais dans mon cas, sans lignes placées spécialement à la main, elle reste moins convaincante visuellement.</p>
+</div>
+
+<!-- Bonus 4: Video-to-Video -->
+<div class="card">
+    <h3>4.4 Vidéo → Vidéo (Jackson ↔ Travolta) <span class="tag">5%</span></h3>
+    <h4>Approche</h4>
+    <p>Métamorphose entre deux séquences vidéo synchronisées de 19 images (Michael Jackson et John Travolta effectuant le moonwalk). Les points d'intérêt sont détectés automatiquement (coins de Harris, 25 points) sur 5 keyframes (frames 0, 4, 9, 13, 18), puis interpolés linéairement pour les frames intermédiaires. La triangulation est calculée une seule fois sur la moyenne des points de la première frame. Pour chaque frame i, le paramètre t = i/18 progresse de 0 (pur Jackson) à 1 (pur Travolta).</p>
+
+    <h4>Résultats</h4>
+    <div class="row">
+        <figure><img src="images/vidmorph_000.png" alt="Frame 0"><figcaption>Frame 000 (t=0, Jackson)</figcaption></figure>
+        <figure><img src="images/vidmorph_009.png" alt="Frame 9"><figcaption>Frame 009 (t≈0.5, mi-chemin)</figcaption></figure>
+        <figure><img src="images/vidmorph_018.png" alt="Frame 18"><figcaption>Frame 018 (t=1, Travolta)</figcaption></figure>
+    </div>
+    <video controls loop width="480">
+        <source src="../resultats/video_morph.mp4" type="video/mp4">
+    </video>
+
+    <h4>Discussion</h4>
+    <p>Je trouve que ce bonus vidéo montre bien qu'on peut faire quelque chose de cohérent sans devoir annoter chaque frame à la main. Le fait de détecter les points sur quelques keyframes puis d'interpoler entre elles fait gagner beaucoup de temps. La séquence suit bien l'ordre 000→018, donc on garde le mouvement global du moonwalk tout en voyant progressivement Jackson devenir Travolta.</p>
+    <p>La qualité reste quand même plus irrégulière que pour le morph statique du visage. Quand les deux silhouettes sont bien synchronisées, le résultat est assez propre. Par contre, dès que les positions des bras, des jambes ou du contour du corps s'éloignent un peu plus, on voit vite des artefacts. Les bords du corps et parfois le fond sont les zones les plus fragiles, parce que la détection automatique y est moins fiable.</p>
+    <p>J'ai quand même amélioré cette séquence par rapport à une première version qui allait trop vite et où on ne voyait pas bien la transformation. Maintenant la vidéo respecte l'ordre des frames et la progression du morph est beaucoup plus lisible. Si je voulais aller plus loin, je placerais manuellement des points sur plus de keyframes, surtout sur les membres et la silhouette.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>5. Conclusion</h2>
+<div class="card">
+    <p>Au final, ce TP m'a surtout permis de voir concrètement ce qui fait qu'un morph marche bien ou non. La méthode par triangulation avec Delaunay et warp affine inverse est clairement celle qui donne les résultats les plus propres et les plus faciles à contrôler, surtout quand les points sont bien placés. J'ai aussi pu voir que la qualité finale ne dépend pas seulement de l'algorithme, mais aussi beaucoup du choix des images, de leur résolution, et surtout de la qualité des correspondances.</p>
+    <p>Les meilleurs résultats sont ceux du morph principal de visage, parce que les points ont été placés manuellement et correspondent vraiment aux bonnes structures. À l'inverse, les essais automatiques sont pratiques pour générer rapidement des résultats, mais ils montrent vite leurs limites dès qu'il y a peu de texture ou que les deux images ne se ressemblent pas assez localement. Les bonus étaient quand même très utiles, parce qu'ils montrent bien ce que chaque approche apporte ou non.</p>
+    <p>Si je devais continuer ce travail, j'essaierais surtout de mieux combiner détection automatique et correction manuelle, pour garder un bon compromis entre temps de travail et qualité visuelle. Globalement, je trouve que les résultats sont satisfaisants et qu'ils illustrent bien les forces et les limites des différentes techniques de métamorphose vues dans le cours.</p>
+</div>
+
+</body>
+</html>
